@@ -1,0 +1,42 @@
+@startuml Astro-SSR Project
+title "Astro-SSR demo project architecture"
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+    Person(user,"User")
+
+    Container_Boundary(browser,"Browser") {
+        Container_Ext(oauth,"OAuth UI")
+        Container(frontend,"Frontend")
+    }
+
+    Rel_D(user, oauth, "Authenticates and grants Frontend")
+    Rel_D(user, frontend, "Performs auth actions")
+   
+
+    System_Boundary(google.oauth,"Google"){
+        System_Ext(google, "Google API")
+    }
+
+    BiRel(frontend, google, "Loads OAuth UI")
+    Rel(oauth, google, "Sends User<br/>Authorization")  
+
+    Container_Boundary(astro.dev,"Astro.SSR"){
+        Container(astro, "Frontend to Backend")
+        ContainerDb(sqlite,"Local Auth<br/> Database")
+        Rel_R(astro, sqlite, "Fetch/store users<br/>and sessions")
+        
+    }
+
+    Rel_D(frontend, astro, "Calls action endpoints")
+    
+    Container_Boundary(backend, "Auth Backend"){    
+        Container_Ext(api,"Auth API")
+        ContainerDb_Ext(mariadb,"Auth Persistence")
+        Rel(api,mariadb,"Stores users<br/>and JWTs")
+        
+    }
+
+    Rel(astro,api,"Sign up users<br/>fetches and<br/>revokes JWTs")
+    Rel(api,google,"Fetch user data<br/>and token")        
+@enduml

@@ -1,0 +1,21 @@
+@startuml Astro-SSR Project
+title "Astro-SSR demo project ecosystem"
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(user,"User","Person who gets registered<br/>by sign-up form or by Google,<br/> and can sign-in and sign-out")
+   System(browser, "Web browser", "Desktop or Mobile web browser<br/>used by the user to visit astro.dev<br/> and perform sign-up,<br/> sign-in and sign-out operations")
+
+   Enterprise_Boundary(ecosystem, "Astro.dev ecosystem"){
+     System_Ext(backend, "Auth Backend",$descr="Provides user management and<br/>authentication for modes<br/>BACKEND, OAUTH and AUTH")
+     System(frontend, "Astro SSR", "Astro SSR application<br/>served over http")
+     
+     Rel_Back(backend,frontend, "Calls API<br/><br/>")
+   }
+   System_Ext(google, "Google API")
+
+   Rel(user, browser, "Uses<br/><br/>")
+   Rel(browser, frontend, "Signs up, signs in and<br/> sign out the user")
+   Rel(browser, google, "Loads OAuth UI")
+   Rel(backend, google, "Queries user data<br/> and validates tokens")
+
+@enduml
